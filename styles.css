@@ -1,0 +1,30 @@
+body{
+    font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+}
+.root{
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 10px;
+    text-align: center;
+}
+.regulates{
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-around;
+}
+.post_list{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.post{
+    padding: 15px;
+    border:1px solid #ddd;
+    cursor:pointer;
+}
+.pagination{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}

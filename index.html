@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Big Post Viewer</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class = "root">
+        <h1>Big Post Viewer</h1>
+        <div class="regulates">
+            <label for="user_dropdown">Filter by User:</label>
+            <select name="user_dropdown" id="user_dropdown">
+                <option value="">All Users</option>
+            </select>
+            <label for="sort_order">Sort by Title:</label>
+            <select name="sort_order" id="sort_order">
+                <option value="ascending">Ascending</option>
+                <option value="descending">Descending</option>
+            </select>
+            <input type="text" id="search_input" placeholder="Search by title or content">
+        </div>
+        <div id="postList" class="post_list"></div>
+        <div class="pagination">
+            <button id="previousPge">Previous</button>
+            <span id="pageIndicator">Page</span>
+            <button id="nextPage">Next</button>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

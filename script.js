@@ -1,120 +1,125 @@
-const postsUrl = "https://jsonplaceholder.typicode.com/posts";
+const postsUrl = "https://jsonplaceholder.typicode.com/posts"; 
 const usersUrl = "https://jsonplaceholder.typicode.com/users";
 const commentsUrl = "https://jsonplaceholder.typicode.com/comments";
 
 let posts = [];
 let currentPage = 1;
-let postsAsPage = 10;
+let postsPerPage = 10;
 
 // DOM Elements 
-const user_dropDown = document.getElementById('user_dropdown');
-const sort_order = document.getElementById('sort_order');
-const search_input = document.getElementById('search_input');
+const userDropdown = document.getElementById('user_dropdown');
+const sortOrder = document.getElementById('sort_order');
+const searchInput = document.getElementById('search_input');
 const postList = document.getElementById('postList');
-const pageIndicator = document.getAnimations('pageIndicator');
+const pageIndicator = document.getElementById('pageIndicator');
 const previousPageBtn = document.getElementById('previousPage');
 const nextPageBtn = document.getElementById('nextPage');
 
-async function fetchData(){
+// Fetch data from API
+async function fetchData() {
     try {
-        const [postData, userData]
-        = await Promise.all([
-            fetch(postsUrl).then(res=>res.json()),
+        const [postData, userData] = await Promise.all([
+            fetch(postsUrl).then(res => res.json()),
             fetch(usersUrl).then(res => res.json())
         ]);
         posts = postData;
-
         populateUserDropdown(userData);
-        displaysPosts();
-        
+        displayPosts();
     } catch (error) {
-        console.error('Error fetching dta:', error)
-        
+        console.error('Error fetching data:', error);
     }
 }
-//Populate the user dropdown for filtering
-function populateUserDropdown(users){
+
+// Populate user dropdown for filtering
+function populateUserDropdown(users) {
     users.forEach(user => {
         const option = document.createElement('option');
         option.value = user.id;
-        option.textContent= user.name;
-        user_dropDown.appendChild(option)
+        option.textContent = user.name;
+        userDropdown.appendChild(option);
     });
 }
 
 // Display posts with pagination, sorting, filtering, and search
-function displaysPosts(){
-    const filterPosts = getFilterPosts();
-    const sortPosts = getSortPosts(filterPosts);
-    const paginatePosts = getPaginatePosts(sortPosts);
+function displayPosts() {
+    const filteredPosts = getFilteredPosts();
+    const sortedPosts = getSortedPosts(filteredPosts);
+    const paginatedPosts = getPaginatedPosts(sortedPosts);
 
-    postList.innerHTML ='';
-    paginatePosts.forEach(post => {
-        const postElement = document.createElement('div')
-
+    postList.innerHTML = '';
+    paginatedPosts.forEach(post => {
+        const postElement = document.createElement('div');
         postElement.classList.add('post');
         postElement.textContent = post.title;
-
-        postElement.addEventListener('click', ()=> openPostComments(post));
-
+        postElement.addEventListener('click', () => openPostComments(post));
         postList.appendChild(postElement);
     });
 
-    pageIndicator.textContent = 'Page ${currentPage}'
+    pageIndicator.textContent = `Page ${currentPage}`;
 }
 
-//Filter posts by user selection and search input
-function getFilterPosts(){
-    const userId = user_dropDown.value;
-    const searchQuery = search_input.value.toLowerCase();
+// Filter posts by user selection and search input
+function getFilteredPosts() {
+    const userId = userDropdown.value;
+    const searchQuery = searchInput.value.toLowerCase();
     return posts.filter(post => {
-        const matchUser = !userId || post.user.Id == userId;
+        const matchUser = !userId || post.userId == userId;
         const matchSearch = post.title.toLowerCase().includes(searchQuery) || post.body.toLowerCase().includes(searchQuery);
-
-        return matchUser && matchSearch
-    })
+        return matchUser && matchSearch;
+    });
 }
 
 // Sort posts by title in the selected order
-function getSortedPosts(posts){
-    const order = setOrder.value;
-    return [...posts].sort((a,b) => {
+function getSortedPosts(posts) {
+    const order = sortOrder.value;
+    return [...posts].sort((a, b) => {
         if (a.title < b.title) return order === 'ascending' ? -1 : 1;
         if (a.title > b.title) return order === 'ascending' ? 1 : -1;
         return 0;
-    })
+    });
 }
-//Paginate posts for the current page
 
-function getPaginatePosts(posts){
-    const start = (currentPage - 1) * postsAsPage;
-    return posts.slice(start, start + postsAsPage)
+// Paginate posts for the current page
+function getPaginatedPosts(posts) {
+    const start = (currentPage - 1) * postsPerPage;
+    return posts.slice(start, start + postsPerPage);
 }
-// open new tab current page 
 
+// Open a new tab to display post content and comments
+async function openPostComments(post) {
+    const commentsData = await fetch(`${commentsUrl}?postId=${post.id}`).then(res => res.json());
+    const commentsHtml = commentsData.map(comment => `<p><strong>${comment.name}</strong>: ${comment.body}</p>`).join('');
 
-//pagination Regulates
-previousPageBtn.addEventListener('click', ()=>{
-    if (currentPage > 1){
+    const postHtml = `
+        <h1>${post.title}</h1>
+        <p>${post.body}</p>
+        <h2>Comments:</h2>
+        ${commentsHtml}
+    `;
+    const newWindow = window.open('', '_blank');
+    newWindow.document.write(`<html><head><title>${post.title}</title></head><body>${postHtml}</body></html>`);
+    newWindow.document.close();
+}
+
+// Pagination control
+previousPageBtn.addEventListener('click', () => {
+    if (currentPage > 1) {
         currentPage--;
-        displaysPosts();
+        displayPosts();
     }
-})
+});
 
-nextPageBtn.addEventListener('click', ()=> {
-    if (currentPage * postsAsPage < getFilterPosts().length){
+nextPageBtn.addEventListener('click', () => {
+    if (currentPage * postsPerPage < getFilteredPosts().length) {
         currentPage++;
-        displaysPosts()
+        displayPosts();
     }
-})
+});
 
+// Event listeners for dynamic features
+userDropdown.addEventListener('change', displayPosts);
+sortOrder.addEventListener('change', displayPosts);
+searchInput.addEventListener('input', displayPosts);
 
-
-//Event listerns for dynamic features
-user_dropDown.addEventListener('change', displaysPosts);
-sort_order.addEventListener('change', displaysPosts);
-search_input.addEventListener('input', displaysPosts)
-
-
-//Initial data fetch
-fetchData()
+// Initial data fetch
+fetchData();
